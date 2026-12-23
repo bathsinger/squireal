@@ -2,41 +2,43 @@
    streams and lakes, and where the wooden structures stand. No rendering code in here. */
 (function (root) {
 'use strict';
-const SEED = 7;
-const hash = (i, j, s) => { // -> 0..1
-  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(s + SEED, 2147483629 ^ 1274126177);
+const FIRST = 7; let seed = FIRST; // the world's seed; every seed is another endless land, see reseed
+const mix = (i, j, s) => { // -> 0..1
+  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(s, 2147483629 ^ 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
   h = Math.imul(h, 2246822519); h ^= h >>> 13;
   return (h >>> 0) / 4294967296;
 };
+const hash = (i, j, s) => mix(i, j, s + seed);
 const rng = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 const sstep = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-// value noise, optionally repeating every `per` (and `perY`) cells
+// value noise, optionally repeating every `per` (and `perY`) cells; the repeating kind is for textures and is the same in every world
 const noise = (x, y, s, per, perY = per) => {
   const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
   const U = u * u * u * (u * (u * 6 - 15) + 10), V = v * v * v * (v * (v * 6 - 15) + 10);
-  const w = (n, p) => p ? ((n % p) + p) % p : n, i0 = w(i, per), i1 = w(i + 1, per), j0 = w(j, perY), j1 = w(j + 1, perY);
-  const a = hash(i0, j0, s), b = hash(i1, j0, s), c = hash(i0, j1, s), d = hash(i1, j1, s);
+  s += per ? FIRST : seed; const w = (n, p) => p ? ((n % p) + p) % p : n, i0 = w(i, per), i1 = w(i + 1, per), j0 = w(j, perY), j1 = w(j + 1, perY);
+  const a = mix(i0, j0, s), b = mix(i1, j0, s), c = mix(i0, j1, s), d = mix(i1, j1, s);
   return a + (b - a) * U + (c - a) * V + (a - b - c + d) * U * V;
 };
-const memo = fn => { const m = new Map(); return (i, j) => { const k = (i + 30000) * 60001 + j + 30000; let v = m.get(k); if (v === undefined) m.set(k, v = fn(i, j)); return v; }; };
+const caches = [], cache = () => { const m = new Map(); caches.push(m); return m; }; // everything remembered about the land, forgotten when the seed changes
+const memo = fn => { const m = cache(); return (i, j) => { const k = (i + 30000) * 60001 + j + 30000; let v = m.get(k); if (v === undefined) m.set(k, v = fn(i, j)); return v; }; };
 
 const WATER = .55; // every water surface is at this height; dry land is higher
 /* ---------- Forest roads run roughly along x, streams along z ---------- */
-const RZ = 92, SX = 84;
+const RZ = 92, SX = 84; let R0 = 12, S0 = 26, bend = 0; // where the first road and stream run, and how they wind
 const hasRoad = m => m === 0 || hash(m, 0, 400) < .5;
-const roadZ = (m, x) => m * RZ + 12 + 13 * Math.sin(x / 43 + m * 1.7) + 4 * Math.sin(x / 17 + m * 3.1);
-const roadSlope = (m, x) => 13 / 43 * Math.cos(x / 43 + m * 1.7) + 4 / 17 * Math.cos(x / 17 + m * 3.1);
+const roadZ = (m, x) => m * RZ + R0 + 13 * Math.sin(x / 43 + m * 1.7 + bend) + 4 * Math.sin(x / 17 + m * 3.1 + bend * 2);
+const roadSlope = (m, x) => 13 / 43 * Math.cos(x / 43 + m * 1.7 + bend) + 4 / 17 * Math.cos(x / 17 + m * 3.1 + bend * 2);
 function road(x, z) { // signed distance to the middle of the nearest road
-  const m0 = Math.round((z - 12) / RZ); let best = 99;
+  const m0 = Math.round((z - R0) / RZ); let best = 99;
   for (let m = m0 - 1; m <= m0 + 1; m++) if (hasRoad(m)) { const s = roadSlope(m, x), d = (z - roadZ(m, x)) / Math.sqrt(1 + s * s); if (Math.abs(d) < Math.abs(best)) best = d; }
   return best;
 }
-const streamX = (n, z) => n * SX + 26 + 9 * Math.sin(z / 31 + n * 2.3) + 3 * Math.sin(z / 12 + n);
-const streamSlope = (n, z) => 9 / 31 * Math.cos(z / 31 + n * 2.3) + 3 / 12 * Math.cos(z / 12 + n);
+const streamX = (n, z) => n * SX + S0 + 9 * Math.sin(z / 31 + n * 2.3 + bend) + 3 * Math.sin(z / 12 + n + bend * 2);
+const streamSlope = (n, z) => 9 / 31 * Math.cos(z / 31 + n * 2.3 + bend) + 3 / 12 * Math.cos(z / 12 + n + bend * 2);
 const lake = memo((n, q) => { // a stream sometimes widens into a lake
   if (hash(n, q, 410) > .62) return null;
   const z = q * 66 + (hash(n, q, 411) - .5) * 18, x = streamX(n, z) + (hash(n, q, 412) - .5) * 8, R = 8.5 + hash(n, q, 413) * 6;
@@ -44,7 +46,7 @@ const lake = memo((n, q) => { // a stream sometimes widens into a lake
 });
 const shore = (L, a) => L.R * (1 + .13 * Math.sin(a * 3 + L.p) + .08 * Math.sin(a * 5 + L.p * 2));
 function water(x, z) { // distance to the water's edge, negative in the water
-  const n0 = Math.round((x - 26) / SX), q0 = Math.round(z / 66); let best = 99;
+  const n0 = Math.round((x - S0) / SX), q0 = Math.round(z / 66); let best = 99;
   for (let n = n0 - 1; n <= n0 + 1; n++) {
     const s = streamSlope(n, z), c = Math.abs(x - streamX(n, z)); if (c > 34) continue;
     best = Math.min(best, c / Math.sqrt(1 + s * s) - 1.15 - .25 * Math.sin(z / 5 + n));
@@ -71,7 +73,7 @@ const sitesIn = memo((ci, cj) => {
   const res = [], x0 = ci * CELL, z0 = cj * CELL, inside = (x, z) => x >= x0 && x < x0 + CELL && z >= z0 && z < z0 + CELL, dry = (x, z, r) => water(x, z) > r;
   for (let m = Math.floor((z0 - 30) / RZ) - 1; m <= Math.ceil((z0 + 30) / RZ) + 1; m++) { if (!hasRoad(m)) continue;
     for (let n = Math.floor((x0 - 40) / SX) - 1; n <= Math.ceil((x0 + 40) / SX) + 1; n++) { // bridges where a road meets a stream
-      let x = n * SX + 26, z = roadZ(m, x); for (let i = 0; i < 12; i++) { x = streamX(n, z); z = roadZ(m, x); }
+      let x = n * SX + S0, z = roadZ(m, x); for (let i = 0; i < 12; i++) { x = streamX(n, z); z = roadZ(m, x); }
       if (inside(x, z)) res.push(site('bridge', x, z, Math.atan2(1, roadSlope(m, x)), 0, 4, .92)); }
     for (let k = Math.floor(x0 / 12) - 1; k <= Math.ceil((x0 + CELL) / 12) + 1; k++) { // things beside the road
       const v = hash(k, m, 430), sd = hash(k, m, 431) < .5 ? -1 : 1, x = k * 12 + hash(k, m, 432) * 4, put = (type, dx, off, turn, flat, claim) => { const X = x + dx, s = roadSlope(m, X), l = Math.hypot(1, s), px = X - s / l * off * sd, pz = roadZ(m, X) + off * sd / l; if (inside(px, pz) && dry(px, pz, 3.5)) res.push(site(type, px, pz, Math.atan2(1, s) + turn, flat, claim)); };
@@ -88,5 +90,10 @@ const sitesIn = memo((ci, cj) => {
   return res;
 });
 function eachSite(x, z, r, fn) { r += 3; for (let i = Math.floor((x - r) / CELL), e = Math.floor((x + r) / CELL); i <= e; i++) for (let j = Math.floor((z - r) / CELL), f = Math.floor((z + r) / CELL); j <= f; j++) for (const s of sitesIn(i, j)) fn(s); }
-root.Land = { hash, rng, lerp, clamp, sstep, noise, memo, WATER, road, roadZ, roadSlope, water, cliff, base, glade, eachSite, lake };
+/* Another world: same rules, other hills, roads, streams and trees. Whoever draws it has to start afresh too (forest.fresh). */
+function reseed(s) {
+  seed = s | 0; for (const m of caches) m.clear();
+  [R0, S0, bend] = seed === FIRST ? [12, 26, 0] : [hash(1, 0, 401) * RZ, hash(2, 0, 401) * SX, hash(3, 0, 401) * 6.283];
+}
+root.Land = { reseed, get seed() { return seed; }, cache, hash, rng, lerp, clamp, sstep, noise, memo, WATER, road, roadZ, roadSlope, water, cliff, base, glade, eachSite, lake };
 })(typeof window === 'undefined' ? globalThis : window);

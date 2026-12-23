@@ -229,7 +229,8 @@ function ring(size, reachOf, make) { // make is a generator: with a budget of 1 
     for (const [key, o] of live) { const [a, b] = key.split(',').map(Number); if (Math.hypot((a + .5) * size - x, (b + .5) * size - z) > reach + size * 1.5) { for (const m of o) { scene.remove(m); m.isInstancedMesh ? m.dispose() : m.geometry.dispose(); } live.delete(key); } }
     return done;
   };
-  run.live = live; return run;
+  run.live = live; run.clear = () => { job = null; for (const o of live.values()) for (const m of o) { scene.remove(m); m.isInstancedMesh ? m.dispose() : m.geometry.dispose(); } live.clear(); };
+  return run;
 }
 const G = W.G;
 /* Ground triangles at three levels of detail. The rim always keeps every point, so tiles meet without gaps. */
@@ -353,6 +354,7 @@ return {
   kinds: W.PROTOS.length, buildKind,
   /* Lighten the scene while it runs: shorter view and grass, or no shadows at all */
   shorten(k) { VIEW = Math.round(VIEW * k); REACH *= k; reachU.value = REACH; scene.fog.far = waterMat.uniforms.far.value.y = VIEW - 4; lastEye.x = 1e9; placedAt = null; },
+  fresh() { ground.clear(); cover.clear(); lastEye.x = 1e9; placedAt = null; }, // the world has a new seed
   noShadows() { sun.castShadow = false; },
   update(eye, dir, time, budget, cam) {
     U.time.value = time; U.eye.value.copy(eye); sky.position.copy(eye);

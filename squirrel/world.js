@@ -3,7 +3,7 @@
    No rendering code in here (it also runs in Node for the movement tests). */
 (function (root) {
 'use strict';
-const { hash, rng, lerp, clamp, sstep, noise, memo, WATER, road, water, cliff, base, glade, eachSite } = root.Land, { STRUCT, P, part, stone } = root.Things;
+const { reseed, cache, hash, rng, lerp, clamp, sstep, noise, memo, WATER, road, water, cliff, base, glade, eachSite } = root.Land, { STRUCT, P, part, stone } = root.Things;
 
 /* ---------- Tree prototypes ----------
    A limb is a polyline with a radius at each point: trunk, roots, branches, twigs. */
@@ -229,7 +229,7 @@ function exact(x, z) {
   return level ?? h / sum;
 }
 /* The ground as everyone uses it: a grid of heights per 16 m tile, drawn as is and run on through a smooth curve */
-const G = 48, STEP = 16 / G, N = G + 4, tiles = new Map();
+const G = 48, STEP = 16 / G, N = G + 4, tiles = cache();
 function tile(a, b) {
   const key = (a + 30000) * 60001 + b + 30000; let H = tiles.get(key); if (H) return H;
   if (tiles.size > 700) { let n = 0; for (const k of tiles.keys()) { tiles.delete(k); if (++n > 200) break; } }
@@ -320,5 +320,30 @@ function branchesNear(t, x, y, z, r) {
 for (const T of PROTOS) for (const B of T.limbs) { B.T = T; if (B.parent < 0) continue; const P = B.up = T.limbs[B.parent]; let best = 1e9;
   for (let i = 0; i <= 200; i++) { const q = along(P, i / 200), d = Math.hypot(q.x - B.p[0], q.y - B.p[1], q.z - B.p[2]); if (d < best) { best = d; B.at = i / 200 * P.len; } } }
 const thick = (B, r) => { for (let i = 60; i >= 0; i--) if (along(B, i / 60).r >= r) return i / 60 * B.len; return 0; };
-root.World = { base, exact, tile, tileSteps, G, STEP, N, WATER, road, water, solid, wet, floor, crowd, eachStone, eachSite, STRUCT, thick, glade, branchesNear, PROTOS, TRUNK, ROOT, BRANCH, TWIG, field, treeDist, trunkDist, out, height, eachTree, noise, hash, rng, lerp, clamp, sstep, along };
+/* ---------- Where a game begins ----------
+   In the thick of the forest: many trees close by, walnuts among them, an old oak ahead, no road, water or building near.
+   way: where the first picture looks, with the sun behind it and open, level ground for paws, nut and cat. Null if this world has no such place. */
+const SUNNY = -2.28, e = out();
+function openWay(x, z) {
+  for (const turn of [0, .3, -.3, .6, -.6, .9, -.9]) { const a = SUNNY + turn, sx = Math.sin(a), sz = Math.cos(a), h = ground(x, z); let ok = true;
+    for (let d = -1.2; ok && d <= 1.8; d += .3) for (const o of [-.45, 0, .45]) { const X = x + sx * d + sz * o, Z = z + sz * d - sx * o, y = ground(X, Z); if (Math.abs(y - h) > .16) { ok = false; break; } field(X, y + .35, Z, e); if (e.d < .24) { ok = false; break; } field(X, y + .7, Z, e); if (e.d < .3) { ok = false; break; } }
+    if (ok) return a; }
+  return null;
+}
+function startPlace() {
+  const found = [];
+  for (let i = 0; i < 700; i++) { const a = i * 2.4, r = 2.6 * Math.sqrt(i), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.abs(road(x, z)) < 20 || water(x, z) < 9 || glade(x, z) > .1) continue;
+    let n = 0, oak = null, near = 9, built = false; eachTree(x, z, 14, t => { const d = Math.hypot(t.x - x, t.z - z); near = Math.min(near, d - t.T.r0 * t.k); if (d < 14) n += (d < 9 ? 2 : 1) + (t.T.species === 'walnut' ? 5 : 0); if (t.T.wide === 'oak' && d > 4 && d < 9) oak = t; }); eachSite(x, z, 26, () => built = true);
+    if (oak && near > 1.4 && !built) found.push({ n, x, z, oak }); }
+  found.sort((p, q) => q.n - p.n); for (const s of found) { const way = openWay(s.x, s.z); if (way !== null) return { ...s, way }; } return null;
+}
+/* A new world from any number: goes on to the next seed until there is a good place to begin, with at least four walnut trees
+   within 30 m so that every round has nuts to find. Returns that place. */
+function newWorld(s) {
+  let best = null, seed = s | 0;
+  for (let i = 0; i < 12 || !best; i++, seed = seed + 1000003 | 0) { reseed(seed); const p = startPlace(); if (p) { let w = 0; eachTree(p.x, p.z, 30, t => { if (t.T.species === 'walnut' && Math.hypot(t.x - p.x, t.z - p.z) < 30) w++; }); p.n += Math.min(w, 4) * 100; }
+    if (p && (!best || p.n > best.n)) best = { ...p, seed }; if (p && p.n >= 426) return best; }
+  reseed(best.seed); return startPlace();
+}
+root.World = { reseed, newWorld, startPlace, get seed() { return root.Land.seed; }, base, exact, tile, tileSteps, G, STEP, N, WATER, road, water, solid, wet, floor, crowd, eachStone, eachSite, STRUCT, thick, glade, branchesNear, PROTOS, TRUNK, ROOT, BRANCH, TWIG, field, treeDist, trunkDist, out, height, eachTree, noise, hash, rng, lerp, clamp, sstep, along };
 })(typeof window === 'undefined' ? globalThis : window);

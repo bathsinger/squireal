@@ -119,18 +119,18 @@ const steps = [() => { ratio *= .84; fit(); }, () => forest.shorten(.8), () => {
 let step = 0; const lighten = () => { if (step < steps.length) steps[step++](); };
 try { for (let i = (+localStorage.getItem('squireal-steps') || 0) - 1; i > 0; i--) lighten(); } catch {}
 
-/* start in the thick of the forest: many trees close by, walnuts among them, an old oak ahead, no road, water or building near */
-let home, start, best = 0; for (let i = 0; i < 700; i++) { const a = i * 2.4, r = 2.6 * Math.sqrt(i), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.abs(World.road(x, z)) < 20 || World.water(x, z) < 9 || World.glade(x, z) > .1) continue;
-  let n = 0, oak = null, near = 9, built = false; World.eachTree(x, z, 14, t => { const d = Math.hypot(t.x - x, t.z - z); near = Math.min(near, d - t.T.r0 * t.k); if (d < 14) n += (d < 9 ? 2 : 1) + (t.T.species === 'walnut' ? 5 : 0); if (t.T.wide === 'oak' && d > 4 && d < 9) oak = t; }); World.eachSite(x, z, 26, () => built = true);
-  if (oak && near > 1.4 && !built && n > best) { best = n; home = oak; start = [x, z]; } }
-const spawn = () => new Player(start[0], start[1], Math.atan2(home.x - start[0], home.z - start[1]) + .3);
+/* Every round has its own forest. A number after # in the address asks for a certain one. */
+const dice = () => +location.hash.slice(1) || Math.random() * 2 ** 31;
+let place = World.newWorld(dice()); // {x, z, oak, way}: see startPlace in world.js
+const spawn = () => new Player(place.x, place.z, Math.atan2(place.oak.x - place.x, place.oak.z - place.z) + .3);
 let me = spawn(), cats = new Cats([me.p[0], 0, me.p[2]]), alive = 0, caught = null, over = false, nuts = new Nuts();
 const catView = CatView(THREE, scene, phone), nutView = NutView(THREE, scene, phone);
 const START = $('title').innerHTML;
-const restart = () => { me = spawn(); cats = new Cats([me.p[0], 0, me.p[2]]); nuts = new Nuts(); alive = 0; caught = null; over = false; $('deep').style.opacity = 0; $('title').innerHTML = START; $('end').hidden = $('why').hidden = $('result').hidden = true; $('intro').hidden = false; $('menu').classList.remove('over'); };
+const begin = () => { me = spawn(); cats = new Cats([me.p[0], 0, me.p[2]]); nuts = new Nuts(); alive = 0; caught = null; };
+const restart = () => { begin(); over = false; $('deep').style.opacity = 0; $('title').innerHTML = START; $('end').hidden = $('why').hidden = $('result').hidden = true; $('intro').hidden = false; $('menu').classList.remove('over'); };
 /* The picture behind the first screen, at the place where the game begins: your own paws reach for a nut and a black cat
    sits right behind it. All measured from that spot along the direction `way`. */
-const way = -2.3, spot = (d, up) => { const x = start[0] + Math.sin(way) * d, z = start[1] + Math.cos(way) * d; return [x, up + World.height(...(d > 0 ? [x, z] : start)), z]; };
+const { way } = place, spot = (d, up) => { const x = place.x + Math.sin(way) * d, z = place.z + Math.cos(way) * d; return [x, up + (d > 0 ? World.height(x, z) : World.height(place.x, place.z)), z]; };
 const picture = { eye: spot(-.95, .5), at: spot(0, .24), nut: spot(0, .156), turn: 1.2, cat: spot(.62, .1), face: way + Math.PI, coat: 2, fov: () => 58 + 22 * World.clamp((1.78 - cam.aspect) / 1.3, 0, 1) }; picture.at[0] += Math.sin(way) * .3; picture.at[2] += Math.cos(way) * .3;
 const pose = p => { p.nuts = { version: 0, each: (x, z, r, fn) => fn({ p: p.nut, up: [0, 1, 0], turn: p.turn }) }; const c = p.cats = new Cat(p.cat[0], p.cat[2], 5); c.coat = p.coat; c.fwd = [Math.sin(p.face), 0, Math.cos(p.face)]; c.state = 'sit'; c.gap = CAT.notice; c.roam(0, null, 0); };
 pose(picture); let first = true, paws = Paws(THREE, scene, picture.nut, V.mad(picture.at, picture.eye, -1), phone, low);
@@ -180,7 +180,15 @@ function warn(c) { // red edges, and an arrow around the mark pointing at the ca
 }
 function gameOver(title) { const n = nuts.count; let best = 0; try { best = +localStorage.getItem('squireal-nuts') || 0; if (n > best) localStorage.setItem('squireal-nuts', n); } catch {}
   $('why').textContent = title; $('title').textContent = n ? 'You\u2019ve got nuts!' : 'You are nutless.'; $('total').textContent = n; $('end').textContent = n > best && best ? `New best! Before: ${best}` : best ? `Your best: ${best}` : ''; }
-function endScreen() { over = performance.now(); play(false); go.textContent = 'Play again'; $('end').hidden = $('why').hidden = false; $('result').hidden = !nuts.count; $('intro').hidden = true; $('menu').classList.add('over'); }
+/* While the score is shown, the forest for the next round grows. The old one stays in the picture until it is ready. */
+let growing = false;
+async function regrow() {
+  growing = go.disabled = true; go.textContent = 'Growing a new forest'; await pause(); await pause();
+  place = World.newWorld(dice()); forest.fresh(); begin(); aim();
+  while (!forest.update(eye, dir, 0, 3, cam)) await pause();
+  growing = go.disabled = false; go.textContent = 'Play again';
+}
+function endScreen() { over = performance.now(); play(false); regrow(); $('end').hidden = $('why').hidden = false; $('result').hidden = !nuts.count; $('intro').hidden = true; $('menu').classList.add('over'); }
 function timeUp() { gameOver('Time is up'); endScreen(); }
 function sink() { caught = { water: true, end: 1.6 }; $('dot').hidden = true; gameOver('You drowned'); }
 function caughtBy(c) { caught = c; $('dot').hidden = true; caught.end = 1.3; gameOver('The cat got you'); }
@@ -199,16 +207,18 @@ function drawPicture(dt, budget) {
   c.think += calm ? 0 : dt; c.watch(dt, { p: p.eye }); catView.update([c], eye, dt, dir); nutView.update(p.nuts, eye, dir, dt);
   const done = forest.update(eye, dir, calm ? 0 : time, budget, cam); renderer.render(scene, cam); return done;
 }
-function draw(dt, budget) {
-  if (first) return drawPicture(dt, budget);
-  time += dt;
+function aim(dt = 0) { // the camera at the squirrel's eyes
   const v = V.len(me.vel) * me.grip, go = me.air || calm ? 0 : World.clamp(v / 3, 0, 1), ph = me.stride * 7.5, bob = Math.sin(ph) * .009 * go, nod = Math.cos(ph) * .006 * go;
   const u = me.up, d = V.mad(me.view, u, nod), r = me.right;
   eye.set(me.p[0] + u[0] * bob, me.p[1] + u[1] * bob, me.p[2] + u[2] * bob);
   dir.set(...d).normalize(); X.set(...r); Y.crossVectors(X, dir).normalize(); Z.copy(dir).negate();
   cam.quaternion.setFromRotationMatrix(basis.makeBasis(X, Y, Z)); cam.position.copy(eye);
   const want = 78 + (calm ? 0 : World.clamp((v - 2.3) * 5, 0, 9)); fov += (want - fov) * (1 - Math.exp(-6 * dt)); if (Math.abs(cam.fov - wide(fov)) > .02) { cam.fov = wide(fov); cam.updateProjectionMatrix(); }
-  catView.update(cats.list.values(), eye, dt, dir);
+}
+function draw(dt, budget) {
+  if (first) return drawPicture(dt, budget);
+  time += dt;
+  aim(dt); catView.update(cats.list.values(), eye, dt, dir);
   nutView.update(nuts, eye, dir, dt);
   const done = forest.update(eye, dir, calm ? 0 : time, budget, cam); renderer.render(scene, cam);
   let t = playing && me.where === 'Water' ? `Swimming, ${Math.max(0, Math.ceil(me.breath))} s of strength left` : ''; if (playing) alive += caught ? 0 : dt; const hunter = playing && !caught && cats.nearest; if (playing) { warn(hunter); const w = me.wet && !me.air || caught?.water; $('deep').style.opacity = w ? World.clamp(1.1 - me.breath / TUNE.breath, .15, 1) : 0; }
@@ -222,11 +232,12 @@ function loop(t) {
   const raw = (t - last) / 1000 || .016, dt = Math.min(raw, .05); last = t;
   if (playing) { const k = keys(); if (caught) faceCat(dt); else { if (k.turn) me.look(k.turn * dt, 0); me.update(dt, k); const c = cats.update(dt, me); if (c) caughtBy(c); else if (me.drowned) sink(); else { const n = nuts.update(me.p); if (n) { nutView.take(n); navigator.vibrate?.(25); $('score').classList.remove('got'); void $('score').offsetWidth; $('score').classList.add('got'); } if (!left()) timeUp(); } }
     if (raw < 1) { slow += Math.min(raw, .3); if (++frames === 45) { const ms = slow / 45; slow = frames = 0; if (ms > .025 && settled && stale < 3) { stale = ms > before * .94 ? stale + 1 : 0; before = ms; lighten(); settled = false; try { localStorage.setItem('squireal-steps', step); } catch {} } else settled = true; } } } // the first count after a change doesn't; stop when giving things up no longer helps, as with a phone held at 30 frames
+  else if (growing) return requestAnimationFrame(loop);
   else if (phone && (idle = (idle + 1) % 3)) return requestAnimationFrame(loop); // rest while the menu is open
   draw(dt, 1); requestAnimationFrame(loop);
 }
 for (let i = 0; i < 40 && !draw(0, 12); i++) await pause(); // the ground around the start, for the picture and the game
 go.disabled = false; go.textContent = 'Start running';
-window.demo = { picture, pose, get nuts() { return nuts; }, get alive() { return alive; }, set alive(s) { alive = s; }, get quality() { return { low, step, ratio }; }, lighten, forest, get cats() { return cats; }, get caught() { return caught; }, scene, cam, catView, faceCat, get me() { return me; }, get first() { return first; }, set me(p) { me = p; }, draw, renderer, home, stop() { loop = () => {}; }, down };
+window.demo = { picture, pose, get nuts() { return nuts; }, get alive() { return alive; }, set alive(s) { alive = s; }, get quality() { return { low, step, ratio }; }, lighten, forest, get cats() { return cats; }, get caught() { return caught; }, scene, cam, catView, faceCat, get me() { return me; }, get first() { return first; }, set me(p) { me = p; }, draw, renderer, get place() { return place; }, get home() { return place.oak; }, get growing() { return growing; }, stop() { loop = () => {}; }, down };
 requestAnimationFrame(loop);
 </script></body></html>
