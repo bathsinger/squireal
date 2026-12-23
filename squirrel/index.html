@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="../shared/icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../shared/fonts/grandstander.css">
+<link rel="stylesheet" href="../shared/fonts/lilita-one.css">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;height:100%;overflow:hidden;background:#ccd4c7;color:#2b1a0e;font:500 17px/1.45 Grandstander,"Trebuchet MS",sans-serif}
@@ -24,120 +25,182 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin:0 0 26px}
 dt{font-weight:700}dd{margin:0}
 button{font-family:inherit;font-weight:700;font-size:20px;line-height:1;color:#fff6e4;background:#b5410f;border:0;border-radius:12px;padding:17px 30px 14px;min-height:44px;cursor:pointer}
 button:hover{background:#96330a}button:focus-visible{outline:3px solid #2b1a0e;outline-offset:3px}button:disabled{background:#8d7a68;cursor:default}
-#home{margin-top:14px;padding:8px 0;color:#8a2f0c;font-weight:700}#home:focus-visible{outline:3px solid #2b1a0e;outline-offset:3px}
+#home{margin-top:14px;padding:8px 0;color:#8a2f0c;font-weight:700}#home:focus-visible{outline:3px solid #2b1a0e;outline-offset:3px}#menu.first #home{margin-top:8px;color:#fff;text-shadow:0 0 4px #2b1a0e,0 0 8px #2b1a0e}
 #where{position:fixed;left:18px;bottom:16px;padding:8px 14px 5px;border-radius:10px;background:#2b1a0ecc;color:#fff0d6;font-size:16px;pointer-events:none;font-variant-numeric:tabular-nums}
+#score{position:fixed;left:18px;top:16px;display:flex;align-items:center;gap:9px;padding:9px 16px 7px 12px;border-radius:12px;background:#2b1a0ecc;color:#fff0d6;font-weight:700;font-size:24px;line-height:1;pointer-events:none;font-variant-numeric:tabular-nums}
+#score svg{width:26px;height:28px;margin-top:-3px}#score b{min-width:1.1em}#score.got svg{animation:got .35s}#score.last #time{color:#ffb35c}
+@keyframes got{40%{transform:scale(1.5) rotate(-14deg)}}@media(prefers-reduced-motion:reduce){#score.got svg{animation:none}}
 #dot{position:fixed;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;border:3px solid transparent;background:radial-gradient(circle,#fff 0 2.5px,#0006 3px 4px,transparent 4.5px);pointer-events:none;transform:scale(.7);transition:transform .12s}
+#dot::after{content:"";position:absolute;inset:-15px;border-radius:50%;background:conic-gradient(#ffb35c calc(var(--charge,0)*360deg),#2b1a0e66 0);-webkit-mask:radial-gradient(circle closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(circle closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));opacity:min(1,calc(var(--charge,0)*20))}
 #dot.lock{border-color:#ff9a3d;box-shadow:0 0 0 1px #2b1a0e80,inset 0 0 0 1px #2b1a0e80;transform:none}
 #pad,#leap,#stop{display:none;position:fixed;touch-action:none}
 #pad{left:34px;bottom:44px;width:116px;height:116px;border-radius:50%;border:3px solid #fff0d6b0;background:#2b1a0e4d;pointer-events:none}
 #pad i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff0d6d9}
 #pad.run{border-color:#ff9a3d}#pad.run i{background:#ff9a3d}
 #leap{right:30px;bottom:56px;width:88px;height:88px;padding:4px 0 0;border-radius:50%;background:#b5410fd9;border:3px solid #fff0d6b0;font-size:19px}
-#leap:active{background:#7d2a07}
+#leap{background-image:linear-gradient(0deg,#ff9a3d calc(var(--charge,0)*100%),transparent 0)}
 #stop{right:14px;top:14px;width:46px;height:46px;padding:0;border-radius:12px;background:#2b1a0eb3}
 #stop::before{content:"";display:block;width:16px;height:18px;margin:auto;border:solid #fff0d6;border-width:0 5px}
 .touch.on #pad,.touch.on #leap,.touch.on #stop{display:block}
-.touch #where{bottom:auto;top:18px;left:14px}
+.touch #score{left:14px;top:14px}.touch #where{bottom:auto;top:66px;left:14px}
 .touch .desk,body:not(.touch) .hand{display:none}
-@media(orientation:portrait){#menu{background:linear-gradient(0deg,#ffe9c4f7 0,#ffe6bbeb 72%,#ffe3b300 100%)}#menu.over{background:linear-gradient(0deg,#ffe9c4f7 0,#ffe6bbe0 24%,#ffe3b300 42%)}}
-@media(max-height:480px){#menu{padding:16px 28px;justify-content:center}h1{font-size:36px}#menu p{margin:4px 0 10px;font-size:16px}dl{gap:3px 14px;margin:0 0 12px;font-size:15px;max-width:25em}button{padding:14px 26px 11px}}
+@media(orientation:portrait){#menu{background:linear-gradient(0deg,#ffe9c4f7 0,#ffe6bbeb 72%,#ffe3b300 100%)}#menu.over{background:var(--veil)}}
+@media(max-height:480px){#menu:not(.over) #title{font-size:30px}#result{margin:0}#menu #result div{font-size:84px}#menu.over #why{margin:0}#menu.over button{margin-top:4px}#menu{padding:16px 28px;justify-content:center}h1{font-size:36px}#menu p{margin:4px 0 10px;font-size:16px}dl{gap:3px 14px;margin:0 0 12px;font-size:15px;max-width:25em}button{padding:14px 26px 11px}}
 #hunt{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 90px 12px #c4200c}
 #hunt.on{opacity:var(--near,.5)}
+#deep{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(ellipse at center,#0f3a4422 20%,#0a2c38f2 100%)}
 #from{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none}
 #from i{position:absolute;left:-15px;top:-104px;border:15px solid transparent;border-top-width:0;border-bottom:21px solid #ff4b26;filter:drop-shadow(0 0 2px #000a)}
 #where.hot{background:#a8200bdd}
 #menu.over dl{display:none}
+#menu{--veil:radial-gradient(ellipse at center,#ffe9c4f7 0,#ffe6bbeb 45%,#ffe3b3a6 100%)}
+#menu.over{align-items:center;justify-content:center;text-align:center;background:var(--veil)}
+#menu.over h1{font-size:clamp(30px,6vw,48px)}
+#title span{display:inline-block}#menu:not(.over) h1{font-size:clamp(28px,8.6vw,46px);line-height:1.08;text-shadow:0 0 6px #ffe9c4,0 0 12px #ffe9c4,0 0 20px #ffe9c4,0 0 34px #ffe9c4,0 0 34px #ffe9c4}
+#menu.first #intro,#menu.first dl{display:none}
+#menu.first{--u:min(1vw,1.78vh);background:none;align-items:center;justify-content:flex-start;padding:calc(3*var(--u)) 12px calc(2.6*var(--u))}
+#menu.first #title{margin:0 0 auto;text-align:center;font:400 calc(6.2*var(--u))/1.02 "Lilita One",Grandstander,"Trebuchet MS",sans-serif;color:#fff;-webkit-text-stroke:var(--u) #5a2408;paint-order:stroke fill;text-shadow:none}
+#menu.first #title span{display:block;white-space:nowrap}
+#menu.first #go{font:400 max(20px,calc(2.5*var(--u)))/1 "Lilita One",Grandstander,"Trebuchet MS",sans-serif;color:#5a2408;background:#fff;border-radius:99px;padding:.7em 1.7em .6em}
+#menu.first #go:hover:enabled{background:#ffe9c4}#menu.first #go:disabled{background:#ffffffb8}
+@media(orientation:portrait){#menu.first{--u:min(2.05vw,1.3vh);padding:calc(9*var(--u)) calc(4*var(--u)) calc(7*var(--u))}#menu.first #title{font-size:calc(4.7*var(--u))}#menu.first #go{width:100%;max-width:26em;font-size:max(20px,calc(3.4*var(--u)));padding:.8em}}
+#result{margin:6px 0 4px;font-size:22px;font-weight:700;line-height:1.2}#result span{display:block}
+#result div{display:flex;align-items:center;justify-content:center;gap:.14em;font-size:clamp(100px,28vmin,180px);line-height:.95;color:#2b1a0e;font-variant-numeric:tabular-nums}
+#menu.over #why{margin:0 0 4px;font-weight:700}#menu.over #end:empty{display:none}#menu.over button{margin-top:14px}
+#result svg{width:.62em;height:.67em;margin-top:-.12em}
 #end{color:#8a2f0c;font-weight:700}
 [hidden]{display:none!important}
 </style></head><body>
 <canvas id="view" aria-label="Forest seen through a squirrel's eyes"></canvas>
-<div id="hunt"></div><div id="from" hidden><i></i></div>
+<div id="hunt"></div><div id="deep"></div><div id="from" hidden><i></i></div>
+<div id="score" hidden><svg viewBox="0 0 26 28" aria-hidden="true"><path d="M13 1c2 3 11 5 11 14 0 8-5 12-11 12S2 23 2 15C2 6 11 4 13 1z" fill="#d98a3a"/><path d="M13 2v25M7 12c1.500 2 1.500 6 0 8M19 12c-1.500 2-1.500 6 0 8" fill="none" stroke="#6b3410" stroke-width="2" stroke-linecap="round"/></svg><b id="nuts" aria-label="Nuts">0</b><span id="time" aria-label="Time left">2:00</span></div>
 <div id="dot" hidden></div><div id="where" hidden></div>
 <div id="pad"><i></i></div><button id="leap">Leap</button><button id="stop" aria-label="Pause"></button>
-<div id="menu">
-  <h1 id="title">Squireal</h1>
+<div id="menu" class="first">
+  <p id="why" hidden></p>
+  <h1 id="title"><span>You are squirrel now.</span> <span>Go nuts!</span></h1>
+  <div id="result" hidden><span>Exactly</span><div><svg viewBox="0 0 26 28" aria-hidden="true"><path d="M13 1c2 3 11 5 11 14 0 8-5 12-11 12S2 23 2 15C2 6 11 4 13 1z" fill="#d98a3a"/><path d="M13 2v25M7 12c1.500 2 1.500 6 0 8M19 12c-1.500 2-1.500 6 0 8" fill="none" stroke="#6b3410" stroke-width="2" stroke-linecap="round"/></svg><b id="total">0</b></div><span>of them.</span></div>
   <p id="end" hidden></p>
-  <p id="intro">Cats run as fast as you can sprint, but a little slower on trees. Hide on the thinnest twigs, or leap to another tree. An orange ring means a branch is in reach.</p>
-  <dl class="hand"><dt>Left thumb</dt><dd>up and down to run, left and right to turn; push past the ring to sprint</dd><dt>Right thumb</dt><dd>swipe to look up, down and around</dd><dt>Leap</dt><dd>fly at the centre mark, swipe to steer</dd></dl>
-  <dl class="desk"><dt>Mouse</dt><dd>look around</dd><dt>Arrows or WASD</dt><dd>run forward, back and sideways</dd><dt>Shift</dt><dd>sprint</dd><dt>Space</dt><dd>leap at the centre mark, then steer with the mouse</dd><dt>R</dt><dd>back to the start</dd></dl>
+  <p id="intro">Collect as many nuts as you can in two minutes. They lie around walnut trees, the bright green ones, on the ground and on branches. Cats and deep water end the round early.</p>
+  <dl class="hand"><dt>Left thumb</dt><dd>up and down to run, left and right to turn; push past the ring to sprint</dd><dt>Right thumb</dt><dd>swipe to look up, down and around</dd><dt>Leap</dt><dd>hold for a longer leap, let go to fly at the centre mark</dd></dl>
+  <dl class="desk"><dt>Mouse</dt><dd>look around</dd><dt>Arrows or WASD</dt><dd>run forward, back and sideways</dd><dt>Shift</dt><dd>sprint</dd><dt>Space</dt><dd>hold for a longer leap, let go to fly at the centre mark</dd><dt>R</dt><dd>back to the start</dd></dl>
   <button id="go" disabled>Growing the forest</button>
   <a id="home" href="../">All games</a>
 </div>
-<script src="world.js"></script><script src="player.js"></script><script src="cats.js"></script><script src="forest.js"></script><script src="catmodel.js"></script>
+<script src="land.js"></script><script src="things.js"></script><script src="world.js"></script><script src="player.js"></script><script src="cats.js"></script><script src="nuts.js"></script><script src="forest.js"></script><script src="catmodel.js"></script><script src="nutview.js"></script><script src="paws.js"></script>
 <script type="module">
 const $ = id => document.getElementById(id), go = $('go');
 const fail = m => { go.textContent = m; };
 let THREE; try { THREE = await import('../shared/three/three.module.min.js'); } catch { fail('Could not load the 3D library. Reload to retry.'); throw 0; }
-let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); } catch { fail('This browser has no WebGL, which the demo needs.'); throw 0; }
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .82;
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(78, 1, .02, 130);
 const phone = matchMedia('(pointer: coarse)').matches;
+/* Old phones get a simpler forest from the start: judged by graphics chip and memory */
+const chip = () => { try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), s = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return s; } catch { return ''; } };
+const low = phone && /Android/.test(navigator.userAgent) && ((navigator.deviceMemory || 8) <= 4 || /Adreno\D*([2-5]\d\d|6[01]\d)\b|Mali-(4|T|G31|G5[127]\b)|PowerVR|VideoCore/i.test(chip()));
+let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: !low, powerPreference: 'high-performance' }); } catch { fail('This browser has no WebGL, which the demo needs.'); throw 0; }
+renderer.debug.checkShaderErrors = false; renderer.shadowMap.enabled = true; renderer.shadowMap.type = phone ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .82;
+if (phone) { // four shadow samples instead of seventeen
+  const c = THREE.ShaderChunk, k = 'shadowmap_pars_fragment', a = c[k].indexOf('#if defined( SHADOWMAP_TYPE_PCF )'), b = c[k].indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');
+  if (a > 0 && b > a) c[k] = c[k].slice(0, a) + `#if defined( SHADOWMAP_TYPE_PCF )
+    vec2 st = shadowCoord.xy * shadowMapSize - .5, sf = fract( st ), sb = ( floor( st ) + .5 ) / shadowMapSize, sd = 1. / shadowMapSize;
+    shadow = mix( mix( texture2DCompare( shadowMap, sb, shadowCoord.z ), texture2DCompare( shadowMap, sb + vec2( sd.x, 0. ), shadowCoord.z ), sf.x ), mix( texture2DCompare( shadowMap, sb + vec2( 0., sd.y ), shadowCoord.z ), texture2DCompare( shadowMap, sb + sd, shadowCoord.z ), sf.x ), sf.y );
+  ` + c[k].slice(b);
+}
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(78, 1, .02, 130);
 document.body.classList.toggle('touch', phone);
-let ratio = Math.min(devicePixelRatio, phone ? 1.5 : 1.75);
+let ratio = Math.min(devicePixelRatio, low ? 1.1 : phone ? 1.5 : 1.75);
 const wide = v => cam.aspect >= 1 ? v : Math.min(100, 2 * Math.atan(Math.tan(v * Math.PI / 360) * Math.min(1 / cam.aspect, 1.5)) * 180 / Math.PI); // see enough to the sides when held upright
 const fit = () => { renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = wide(78); cam.updateProjectionMatrix(); }; addEventListener('resize', fit); fit();
 const pause = () => new Promise(r => setTimeout(r));
-const forest = Forest(THREE, scene, renderer, phone);
+const forest = Forest(THREE, scene, renderer, phone, low);
 for (let i = 0; i < forest.kinds; i++) { forest.buildKind(i); go.textContent = `Growing the forest, ${Math.round((i + 1) / forest.kinds * 100)}%`; await pause(); }
 
-/* start a few steps from the nearest old oak */
-let home, best = 1e9; World.eachTree(0, 0, 90, t => { const d = Math.hypot(t.x, t.z); if (t.T.wide === 'oak' && d < best) { best = d; home = t; } });
-const spawn = () => new Player(home.x - 2.6, home.z - 5, .62);
-let me = spawn(), cats = new Cats([me.p[0], 0, me.p[2]]), alive = 0, caught = null, over = false;
-const catView = CatView(THREE, scene);
-const restart = () => { me = spawn(); cats = new Cats([me.p[0], 0, me.p[2]]); alive = 0; caught = null; over = false; $('title').textContent = 'Squireal'; $('end').hidden = true; $('intro').hidden = false; $('menu').classList.remove('over'); };
+/* When frames come too slowly, give up one thing at a time. The next visit starts one step below where this one ended. */
+const steps = [() => { ratio *= .84; fit(); }, () => forest.shorten(.8), () => { ratio *= .8; fit(); }, () => forest.noShadows(), () => forest.shorten(.85), () => { ratio = Math.max(.5, ratio * .8); fit(); }];
+let step = 0; const lighten = () => { if (step < steps.length) steps[step++](); };
+try { for (let i = (+localStorage.getItem('squireal-steps') || 0) - 1; i > 0; i--) lighten(); } catch {}
+
+/* start in the thick of the forest: many trees close by, walnuts among them, an old oak ahead, no road, water or building near */
+let home, start, best = 0; for (let i = 0; i < 700; i++) { const a = i * 2.4, r = 2.6 * Math.sqrt(i), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.abs(World.road(x, z)) < 20 || World.water(x, z) < 9 || World.glade(x, z) > .1) continue;
+  let n = 0, oak = null, near = 9, built = false; World.eachTree(x, z, 14, t => { const d = Math.hypot(t.x - x, t.z - z); near = Math.min(near, d - t.T.r0 * t.k); if (d < 14) n += (d < 9 ? 2 : 1) + (t.T.species === 'walnut' ? 5 : 0); if (t.T.wide === 'oak' && d > 4 && d < 9) oak = t; }); World.eachSite(x, z, 26, () => built = true);
+  if (oak && near > 1.4 && !built && n > best) { best = n; home = oak; start = [x, z]; } }
+const spawn = () => new Player(start[0], start[1], Math.atan2(home.x - start[0], home.z - start[1]) + .3);
+let me = spawn(), cats = new Cats([me.p[0], 0, me.p[2]]), alive = 0, caught = null, over = false, nuts = new Nuts();
+const catView = CatView(THREE, scene, phone), nutView = NutView(THREE, scene, phone);
+const START = $('title').innerHTML;
+const restart = () => { me = spawn(); cats = new Cats([me.p[0], 0, me.p[2]]); nuts = new Nuts(); alive = 0; caught = null; over = false; $('deep').style.opacity = 0; $('title').innerHTML = START; $('end').hidden = $('why').hidden = $('result').hidden = true; $('intro').hidden = false; $('menu').classList.remove('over'); };
+/* The picture behind the first screen, at the place where the game begins: your own paws reach for a nut and a black cat
+   sits right behind it. All measured from that spot along the direction `way`. */
+const way = -2.3, spot = (d, up) => { const x = start[0] + Math.sin(way) * d, z = start[1] + Math.cos(way) * d; return [x, up + World.height(...(d > 0 ? [x, z] : start)), z]; };
+const picture = { eye: spot(-.95, .5), at: spot(0, .24), nut: spot(0, .156), turn: 1.2, cat: spot(.62, .1), face: way + Math.PI, coat: 2, fov: () => 58 + 22 * World.clamp((1.78 - cam.aspect) / 1.3, 0, 1) }; picture.at[0] += Math.sin(way) * .3; picture.at[2] += Math.cos(way) * .3;
+const pose = p => { p.nuts = { version: 0, each: (x, z, r, fn) => fn({ p: p.nut, up: [0, 1, 0], turn: p.turn }) }; const c = p.cats = new Cat(p.cat[0], p.cat[2], 5); c.coat = p.coat; c.fwd = [Math.sin(p.face), 0, Math.cos(p.face)]; c.state = 'sit'; c.gap = CAT.notice; c.roam(0, null, 0); };
+pose(picture); let first = true, paws = Paws(THREE, scene, picture.nut, V.mad(picture.at, picture.eye, -1), phone, low);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Input ---------- */
 const down = new Set(), MOVE = { ArrowUp: 'f', KeyW: 'f', ArrowDown: 'b', KeyS: 'b', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ShiftLeft: 'run', ShiftRight: 'run' };
-let playing = false, leap = false, stick = null, drag = null;
-const play = on => { playing = on; document.body.classList.toggle('on', on); $('menu').hidden = on; $('dot').hidden = $('where').hidden = !on; if (!on) { warn(null); document.exitPointerLock?.(); down.clear(); leap = false; stick = drag = null; showPad(); go.textContent = 'Keep running'; } };
+let playing = false, leap = { down: false, tap: false, id: null }, stick = null, drag = null;
+const press = id => { leap.down = leap.tap = true; leap.id = id; }, dropLeap = () => { leap.down = leap.tap = false; me.charge = 0; }; // tap: even the shortest press counts for one frame
+const play = on => { playing = on; if (on && first) { first = false; $('menu').classList.remove('first'); paws.remove(); paws = null; fov = 62; } document.body.classList.toggle('on', on); $('menu').hidden = on; $('dot').hidden = $('score').hidden = !on; $('where').hidden = true; label = ''; if (!on) { warn(null); document.exitPointerLock?.(); down.clear(); dropLeap(); stick = drag = null; showPad(); go.textContent = 'Keep running'; } };
 const lock = () => { try { $('view').requestPointerLock?.()?.catch?.(() => {}); } catch {} }; // if refused, dragging still looks around
 $('menu').addEventListener('click', e => { if (e.target.id === 'home' || go.disabled || (over && performance.now() - over < 600)) return; if (over) restart(); play(true); go.blur(); if (matchMedia('(pointer: fine)').matches) lock(); });
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && playing) play(false); });
-addEventListener('blur', () => { down.clear(); stick = drag = null; showPad(); });
+addEventListener('blur', () => { down.clear(); dropLeap(); stick = drag = null; showPad(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing) play(false); });
 addEventListener('keydown', e => { if (!playing) return; if (e.code === 'Escape') return play(false); if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey) restart();
-  if (e.code === 'Space') { if (!e.repeat) leap = true; e.preventDefault(); } if (MOVE[e.code]) { down.add(MOVE[e.code] + (e.code.startsWith('Key') ? '2' : '')); e.preventDefault(); } });
-addEventListener('keyup', e => { if (MOVE[e.code]) down.delete(MOVE[e.code] + (e.code.startsWith('Key') ? '2' : '')); });
+  if (e.code === 'Space') { if (!e.repeat) press('key'); e.preventDefault(); } if (MOVE[e.code]) { down.add(MOVE[e.code] + (e.code.startsWith('Key') ? '2' : '')); e.preventDefault(); } });
+addEventListener('keyup', e => { if (e.code === 'Space' && leap.id === 'key') leap.down = false; if (MOVE[e.code]) down.delete(MOVE[e.code] + (e.code.startsWith('Key') ? '2' : '')); });
 const look = (x, y, s) => { if (!caught) me.look(x * s, y * s); }, cv = $('view');
 document.addEventListener('mousemove', e => { if (playing && document.pointerLockElement && Math.abs(e.movementX) < 400) look(e.movementX, e.movementY, .0022); });
 cv.addEventListener('pointerdown', e => { if (!playing) return; if (e.pointerType === 'mouse') { if (!document.pointerLockElement) { lock(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; } return; }
-  document.body.classList.add('touch'); if (e.clientX < innerWidth * .45 && !stick) stick = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; else if (!drag) drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; else return;
+  document.body.classList.add('touch'); const c = padAt(); if (!stick && Math.hypot(e.clientX - c.x, e.clientY - c.y) < 105) stick = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: c.x, y0: c.y }; else if (!drag) drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; else return;
   cv.setPointerCapture(e.pointerId); showPad(); });
-$('leap').addEventListener('pointerdown', e => { e.preventDefault(); leap = true; if (!drag) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); } }); // the same thumb can keep looking
+$('leap').addEventListener('pointerdown', e => { e.preventDefault(); press(e.pointerId); if (!drag) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); } }); // the same thumb can keep looking
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (leap.id === e.pointerId) leap.down = false; }); // let go: leap
 $('stop').addEventListener('click', () => play(false));
 cv.addEventListener('pointermove', e => { const p = stick?.id === e.pointerId ? stick : drag?.id === e.pointerId ? drag : null; if (!p || document.pointerLockElement) return;
-  if (p === drag) look(e.clientX - p.x, e.clientY - p.y, .0065); p.x = e.clientX; p.y = e.clientY; if (p === stick) showPad(); });
+  if (p === drag) look(e.clientX - p.x, e.clientY - p.y, .008); p.x = e.clientX; p.y = e.clientY; if (p === stick) showPad(); });
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(n, e => { if (stick?.id === e.pointerId) { stick = null; showPad(); } if (drag?.id === e.pointerId) drag = null; });
 document.addEventListener('touchmove', e => { if (playing) e.preventDefault(); }, { passive: false }); // no page bounce or zoom while running
 document.addEventListener('contextmenu', e => { if (playing) e.preventDefault(); });
-/* The stick appears under your thumb: 55 px is a full run, further is a sprint */
+/* The stick stays where it is drawn and measures from its own middle: 55 px is a full run, further is a sprint */
+const padAt = () => { const b = $('pad').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
 const push = () => { if (!stick) return { x: 0, y: 0, l: 0 }; const x = stick.x - stick.x0, y = stick.y - stick.y0, l = Math.hypot(x, y), k = l < 7 ? 0 : Math.min(l, 55) / 55 / l; return { x: x * k, y: y * k, l }; };
-function showPad() { const s = $('pad').style, p = push(); s.left = stick ? stick.x0 - 58 + 'px' : ''; s.top = stick ? stick.y0 - 58 + 'px' : ''; s.bottom = stick ? 'auto' : '';
+function showPad() { const p = push();
   $('pad').classList.toggle('run', p.l > 74 && p.y < -.5); $('pad').firstChild.style.transform = `translate(${p.x * 55}px,${p.y * 55}px)`; }
 const keys = () => { const on = k => +(down.has(k) || down.has(k + '2')); let f = on('f') - on('b'), s = on('r') - on('l');
   const p = push(); let turn = 0; if (stick) { f = World.clamp(-p.y * 1.25, -1, 1); if (Math.abs(f) < .2) f = 0; const x = Math.max(0, Math.abs(p.x) - .16) / .84; turn = Math.sign(p.x) * x * (.4 + .6 * x) * 2.6; } // the stick turns you, it never steps sideways
-  const k = { f, s, turn, sprint: down.has('run') || (p.l > 74 && p.y < -.5), jump: leap }; leap = false; return k; };
+  const k = { f, s, turn, sprint: down.has('run') || (p.l > 74 && p.y < -.5), hold: leap.down || leap.tap, look: !!drag || !!document.pointerLockElement }; leap.tap = false; return k; };
 
 /* ---------- Danger and game over ---------- */
-const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const left = () => Math.max(0, NUT.round - alive), clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function warn(c) { // red edges, and an arrow around the mark pointing at the cat
   $('hunt').classList.toggle('on', !!c); $('from').hidden = !c; $('where').classList.toggle('hot', !!c); if (!c) return;
   const v = V.mad(c.p, me.p, -1); $('hunt').style.setProperty('--near', World.clamp(1.1 - c.gap / CAT.notice, .25, 1).toFixed(2));
   $('from').style.transform = `rotate(${Math.atan2(V.dot(v, me.right), V.dot(v, me.fwd))}rad)`;
 }
-function caughtBy(c) { caught = c; $('dot').hidden = true; caught.end = 1.3; let best = 0; try { best = +localStorage.getItem('squireal-best') || 0; if (alive > best) localStorage.setItem('squireal-best', alive); } catch {}
-  $('title').textContent = 'The cat got you'; $('end').textContent = `You lasted ${clock(alive)}.` + (best && alive > best ? ` That beats your best, ${clock(best)}.` : best ? ` Your best is ${clock(best)}.` : ''); }
+function gameOver(title) { const n = nuts.count; let best = 0; try { best = +localStorage.getItem('squireal-nuts') || 0; if (n > best) localStorage.setItem('squireal-nuts', n); } catch {}
+  $('why').textContent = title; $('title').textContent = n ? 'You\u2019ve got nuts!' : 'You are nutless.'; $('total').textContent = n; $('end').textContent = n > best && best ? `New best! Before: ${best}` : best ? `Your best: ${best}` : ''; }
+function endScreen() { over = performance.now(); play(false); go.textContent = 'Play again'; $('end').hidden = $('why').hidden = false; $('result').hidden = !nuts.count; $('intro').hidden = true; $('menu').classList.add('over'); }
+function timeUp() { gameOver('Time is up'); endScreen(); }
+function sink() { caught = { water: true, end: 1.6 }; $('dot').hidden = true; gameOver('You drowned'); }
+function caughtBy(c) { caught = c; $('dot').hidden = true; caught.end = 1.3; gameOver('The cat got you'); }
 function faceCat(dt) { // the last look: turn to the cat that caught you
+  if (caught.water) { me.p = [me.p[0], me.p[1] - dt * .16, me.p[2]]; me.pitch += (.9 - me.pitch) * dt; caught.end -= dt; if (caught.end <= 0) endScreen(); return; }
   const c = caught, D = V.norm(V.mad(V.mad(c.head, c.up, .07), me.p, -1)), v = me.view, k = 1 - Math.exp(-9 * dt), n = V.norm(V.mad(V.mul(v, 1 - k), D, k)), s = World.clamp(V.dot(n, me.up), -.97, .97); me.fwd = V.mad(n, me.up, -s); me.pitch = Math.asin(s); me.square();
-  c.state = 'notice'; c.watch(dt, { p: me.p }); c.v *= .8; c.end -= dt; if (c.end <= 0) { over = performance.now(); play(false); go.textContent = 'Try again'; $('end').hidden = false; $('intro').hidden = true; $('menu').classList.add('over'); }
+  c.state = 'notice'; c.watch(dt, { p: me.p }); c.v *= .8; c.end -= dt; if (c.end <= 0) endScreen();
 }
 
 /* ---------- Frame ---------- */
 const eye = new THREE.Vector3(), dir = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), basis = new THREE.Matrix4();
-let last = 0, time = 0, fov = 78, slow = 0, frames = 0, seen = 0, label = '';
+let settled = false, stale = 0, before = 9, idle = 0, last = 0, time = 0, fov = 78, slow = 0, frames = 0, seen = 0, label = '', shownTime = '', shownNuts = -1, shownCharge = 0;
+function drawPicture(dt, budget) {
+  const p = picture, c = p.cats; time += dt;
+  eye.set(...p.eye); dir.set(...p.at).sub(eye).normalize(); cam.position.copy(eye); cam.up.set(0, 1, 0); cam.lookAt(Z.copy(eye).add(dir)); cam.fov = p.fov(); cam.updateProjectionMatrix();
+  c.think += calm ? 0 : dt; c.watch(dt, { p: p.eye }); catView.update([c], eye, dt, dir); nutView.update(p.nuts, eye, dir, dt);
+  const done = forest.update(eye, dir, calm ? 0 : time, budget, cam); renderer.render(scene, cam); return done;
+}
 function draw(dt, budget) {
+  if (first) return drawPicture(dt, budget);
   time += dt;
   const v = V.len(me.vel) * me.grip, go = me.air || calm ? 0 : World.clamp(v / 3, 0, 1), ph = me.stride * 7.5, bob = Math.sin(ph) * .009 * go, nod = Math.cos(ph) * .006 * go;
   const u = me.up, d = V.mad(me.view, u, nod), r = me.right;
@@ -145,21 +208,25 @@ function draw(dt, budget) {
   dir.set(...d).normalize(); X.set(...r); Y.crossVectors(X, dir).normalize(); Z.copy(dir).negate();
   cam.quaternion.setFromRotationMatrix(basis.makeBasis(X, Y, Z)); cam.position.copy(eye);
   const want = 78 + (calm ? 0 : World.clamp((v - 2.3) * 5, 0, 9)); fov += (want - fov) * (1 - Math.exp(-6 * dt)); if (Math.abs(cam.fov - wide(fov)) > .02) { cam.fov = wide(fov); cam.updateProjectionMatrix(); }
-  catView.update(cats.list.values(), eye, dt);
-  const done = forest.update(eye, dir, calm ? 0 : time, budget); renderer.render(scene, cam);
-  const h = me.height; let t = me.where === 'Ground' ? 'On the ground' : me.where === 'In the air' ? me.where : `On a ${me.where.toLowerCase()}, ${h.toFixed(1)} m up`; if (playing) alive += caught ? 0 : dt; const hunter = playing && !caught && cats.nearest; if (playing) warn(hunter);
-  if (hunter) t = `Cat ${hunter.gap.toFixed(0)} m away`; if (t !== label) $('where').textContent = label = t;
+  catView.update(cats.list.values(), eye, dt, dir);
+  nutView.update(nuts, eye, dir, dt);
+  const done = forest.update(eye, dir, calm ? 0 : time, budget, cam); renderer.render(scene, cam);
+  let t = playing && me.where === 'Water' ? `Swimming, ${Math.max(0, Math.ceil(me.breath))} s of strength left` : ''; if (playing) alive += caught ? 0 : dt; const hunter = playing && !caught && cats.nearest; if (playing) { warn(hunter); const w = me.wet && !me.air || caught?.water; $('deep').style.opacity = w ? World.clamp(1.1 - me.breath / TUNE.breath, .15, 1) : 0; }
+  if (hunter && me.where !== 'Water') t = `Cat ${hunter.gap.toFixed(0)} m away`; const s = clock(Math.ceil(left())); if (s !== shownTime) { $('time').textContent = shownTime = s; $('score').classList.toggle('last', left() <= 10); } if (nuts.count !== shownNuts) $('nuts').textContent = shownNuts = nuts.count;
+  if (t !== label) { $('where').textContent = label = t; $('where').hidden = !t; } // only warnings: a cat or deep water
+  if (me.charge !== shownCharge) { shownCharge = me.charge; document.body.style.setProperty('--charge', shownCharge.toFixed(3)); }
   if (playing && (seen = (seen + 1) % 3) === 0) $('dot').classList.toggle('lock', !!me.target());
   return done;
 }
 function loop(t) {
   const raw = (t - last) / 1000 || .016, dt = Math.min(raw, .05); last = t;
-  if (playing) { const k = keys(); if (caught) faceCat(dt); else { if (k.turn) me.look(k.turn * dt, 0); me.update(dt, k); const c = cats.update(dt, me); if (c) caughtBy(c); }
-    if (raw < .25) { slow += raw; if (++frames === 50) { const ms = slow / 50; slow = frames = 0; if (ms > .024 && ratio > .7) { ratio = Math.max(.7, ratio * .82); fit(); } } } } // keep it fluid on slow GPUs
+  if (playing) { const k = keys(); if (caught) faceCat(dt); else { if (k.turn) me.look(k.turn * dt, 0); me.update(dt, k); const c = cats.update(dt, me); if (c) caughtBy(c); else if (me.drowned) sink(); else { const n = nuts.update(me.p); if (n) { nutView.take(n); navigator.vibrate?.(25); $('score').classList.remove('got'); void $('score').offsetWidth; $('score').classList.add('got'); } if (!left()) timeUp(); } }
+    if (raw < 1) { slow += Math.min(raw, .3); if (++frames === 45) { const ms = slow / 45; slow = frames = 0; if (ms > .025 && settled && stale < 3) { stale = ms > before * .94 ? stale + 1 : 0; before = ms; lighten(); settled = false; try { localStorage.setItem('squireal-steps', step); } catch {} } else settled = true; } } } // the first count after a change doesn't; stop when giving things up no longer helps, as with a phone held at 30 frames
+  else if (phone && (idle = (idle + 1) % 3)) return requestAnimationFrame(loop); // rest while the menu is open
   draw(dt, 1); requestAnimationFrame(loop);
 }
-for (let i = 0; i < 40 && !draw(0, 12); i++) await pause();
+for (let i = 0; i < 40 && !draw(0, 12); i++) await pause(); // the ground around the start, for the picture and the game
 go.disabled = false; go.textContent = 'Start running';
-window.demo = { get cats() { return cats; }, get caught() { return caught; }, scene, cam, catView, faceCat, get me() { return me; }, set me(p) { me = p; }, draw, renderer, home, stop() { loop = () => {}; }, down };
+window.demo = { picture, pose, get nuts() { return nuts; }, get alive() { return alive; }, set alive(s) { alive = s; }, get quality() { return { low, step, ratio }; }, lighten, forest, get cats() { return cats; }, get caught() { return caught; }, scene, cam, catView, faceCat, get me() { return me; }, get first() { return first; }, set me(p) { me = p; }, draw, renderer, home, stop() { loop = () => {}; }, down };
 requestAnimationFrame(loop);
 </script></body></html>
